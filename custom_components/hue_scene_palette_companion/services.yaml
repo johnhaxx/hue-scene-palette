@@ -1,0 +1,21 @@
+recall_scene:
+  name: Recall Hue scene
+  description: Recall a regular Hue scene in its saved, static, or dynamic mode without changing saved preferences.
+  fields:
+    entity_id:
+      name: Scene
+      required: true
+      selector:
+        entity:
+          filter:
+            - domain: scene
+              integration: hue
+    mode:
+      name: Playback mode
+      required: true
+      selector:
+        select:
+          options:
+            - follow
+            - static
+            - dynamic

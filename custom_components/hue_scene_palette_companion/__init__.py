@@ -5,6 +5,7 @@ from homeassistant.core import HomeAssistant
 import voluptuous as vol
 
 from .const import DOMAIN
+from .playback import SERVICE_RECALL, register_services
 
 # Optional YAML bootstrap; regular installations use the UI config flow.
 CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Any(None, {})}, extra=vol.ALLOW_EXTRA)
@@ -21,11 +22,15 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up the read-only sensor."""
+    """Set up the sensor and scoped scene recall action."""
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    register_services(hass)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload without touching native Hue entries."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        hass.services.async_remove(DOMAIN, SERVICE_RECALL)
+    return unloaded

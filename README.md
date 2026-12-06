@@ -1,6 +1,6 @@
 # Hue Scene Palette
 
-A read-only Home Assistant companion integration for Hue Room Cards.
+A Home Assistant companion integration for Hue Room Cards.
 It exposes representative two-stop display gradients for Hue V2 scenes by reading
 the existing native Hue integration's in-memory scene cache. No additional
 pairing, credentials, HTTP requests or cloud service is required.
@@ -24,12 +24,11 @@ connected V2 bridges. Its attributes include:
 - palettes: map from actual Home Assistant scene entity IDs to two #rrggbb values
 - connected_bridges, configured_bridges, unsupported_bridges: bridge diagnostics
 
-Every 30 seconds the sensor scans the native integration's event-updated
+Scene events trigger a coalesced cache refresh; every 30 seconds the sensor also scans the native integration's event-updated
 cache, with no additional network requests. It uses config-entry-scoped entity
 registry UUIDs so renamed entities and multiple bridges are supported. Disabled
 or unresolved scene entities and unsupported palettes are omitted. If all bridges
-are offline, the provider becomes unavailable. The palette map is excluded from
-recorder history.
+are offline, the provider becomes unavailable. The palette and playback maps are excluded from recorder history.
 
 Gradients are representative UI colors, not exact rendered light output:
 wide-spaced colors are selected from the scene palette or static actions and
@@ -57,3 +56,18 @@ attributes. Explicitly configured providers and manual gradients remain supporte
 
 Local development and verification only. License selection, code review, HACS
 validation and publication are pending.
+
+## Dynamic scene playback (0.2.0)
+
+The provider exposes playback_schema: 1 and scene_playback, mapping regular
+scene entity IDs to dynamic capability, auto_dynamic preference and actual
+cached active status (inactive, static, dynamic_palette or unknown).
+It also exposes counts for diagnostics.
+
+The optional recall_scene action accepts one Hue scene entity ID and a mode:
+follow, static or dynamic. It checks the calling user's scene control permission,
+resolves the native Hue registry entry, and sends only a recall action through
+the existing authenticated connection. Static recalls the saved static colors;
+it does not freeze the current animation frame or change auto_dynamic.
+Smart scenes are not controlled by this action. No direct bridge writes occur
+except when a user or automation explicitly invokes this action.

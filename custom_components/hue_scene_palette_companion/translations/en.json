@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hue Scene Palette",
+        "description": "Expose scene palettes using your existing Hue integration. No additional pairing or credentials are required."
+      }
+    },
+    "abort": {
+      "already_configured": "Hue Scene Palette is already configured."
+    }
+  }
+}

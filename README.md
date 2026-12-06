@@ -1,0 +1,59 @@
+# Hue Scene Palette
+
+A read-only Home Assistant companion integration for Hue Room Cards.
+It exposes representative two-stop display gradients for Hue V2 scenes by reading
+the existing native Hue integration's in-memory scene cache. No additional
+pairing, credentials, HTTP requests or cloud service is required.
+
+## Installation (development)
+
+Copy custom_components/hue_scene_palette_companion into the HA configuration
+custom_components directory, restart Home Assistant, and add Hue Scene Palette
+under Settings > Devices & services > Add integration. A native Philips Hue
+integration must already be installed. Install only one companion per HA instance.
+The HACS manifest is prepared for a future release; this is not a published HACS
+repository yet.
+
+## Output
+
+The sensor's numeric state is the count of scene gradients from currently
+connected V2 bridges. Its attributes include:
+
+- palette_provider: hue_scene_palette_companion
+- palette_schema: 1
+- palettes: map from actual Home Assistant scene entity IDs to two #rrggbb values
+- connected_bridges, configured_bridges, unsupported_bridges: bridge diagnostics
+
+Every 30 seconds the sensor scans the native integration's event-updated
+cache, with no additional network requests. It uses config-entry-scoped entity
+registry UUIDs so renamed entities and multiple bridges are supported. Disabled
+or unresolved scene entities and unsupported palettes are omitted. If all bridges
+are offline, the provider becomes unavailable. The palette map is excluded from
+recorder history.
+
+Gradients are representative UI colors, not exact rendered light output:
+wide-spaced colors are selected from the scene palette or static actions and
+the second stop is darkened. Color-temperature and gradient-point actions are
+supported. On/off-only scenes use a neutral approximation. Smart scenes without
+usable palette data are omitted.
+
+## Compatibility
+
+Development version 0.1.0 tested against HA Core 2026.12.0 and aiohue 4.9.2.
+Both standard V2 and Pro bridges are intended to work; only the Pro has been
+verified on real hardware. Multiple bridges, disconnects and renames are covered
+by mocked tests. The integration accesses Hue runtime objects, which are internal
+HA APIs and may change in future releases.
+
+## Tests
+
+With the project's parent on PYTHONPATH and HA dependencies installed:
+python3 -m unittest discover -s tests -v
+
+Hue Room Cards discovers the companion automatically using the versioned provider
+attributes. Explicitly configured providers and manual gradients remain supported.
+
+## Status
+
+Local development and verification only. License selection, code review, HACS
+validation and publication are pending.

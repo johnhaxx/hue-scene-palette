@@ -52,6 +52,39 @@ class ColorsTests(unittest.TestCase):
         result = scene_gradient(scene(actions=[NS(gradient=NS(points=[xy(.64,.33),xy(.15,.06)]))]))
         self.assertIsNotNone(result)
 
+    def test_effect_palette_color(self):
+        # Representative candle-effect coordinates, not a scene-name lookup.
+        resource = scene()
+        resource.palette.effects_v2 = [
+            NS(action=NS(effect="candle", parameters=xy(.5797991, .3921988)))
+        ]
+        self.assertEqual(scene_gradient(resource), ["#ff9521", "#915513"])
+
+    def test_effect_action_color(self):
+        resource = scene(actions=[
+            NS(effects_v2=NS(action=NS(effect="fire", parameters=xy(.5797991, .3921988))))
+        ])
+        self.assertEqual(scene_gradient(resource), ["#ff9521", "#915513"])
+
+    def test_effect_temperature_and_missing_parameters(self):
+        effect = NS(action=NS(effect="candle", parameters=temp(370)))
+        resource = scene()
+        resource.palette.effects_v2 = [NS(action=NS(effect="unknown", parameters=None)), effect]
+        self.assertEqual(scene_gradient(resource), scene_gradient(scene(actions=[temp(370)])))
+        resource.palette.effects_v2 = [NS(action=NS(effect="unknown", parameters=None))]
+        self.assertIsNone(scene_gradient(resource))
+
+    def test_regular_palette_keeps_precedence(self):
+        resource = scene(xy(.15, .06))
+        resource.palette.effects_v2 = [NS(action=NS(effect="candle", parameters=xy(.5797991, .3921988)))]
+        self.assertEqual(scene_gradient(resource), scene_gradient(scene(xy(.15, .06))))
+
+    def test_off_effect_action_does_not_supply_color(self):
+        resource = scene(actions=[
+            NS(on=NS(on=False), effects_v2=NS(action=NS(effect="candle", parameters=xy(.5797991, .3921988))))
+        ])
+        self.assertEqual(scene_gradient(resource), ["#303038", "#17171c"])
+
     def test_invalid_color_and_smart_scene(self):
         self.assertIsNone(scene_gradient(scene(xy(float("nan"),0))))
         self.assertIsNone(scene_gradient(NS(id="smart-scene")))

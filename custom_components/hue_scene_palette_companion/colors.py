@@ -16,6 +16,14 @@ def _rgb(item):
     return None
 
 
+def _effect_rgb(effect):
+    """Read explicitly provided color parameters, not the effect's name."""
+    action = getattr(effect, "action", None)
+    if action is None:
+        return None
+    return _rgb(getattr(action, "parameters", None))
+
+
 def _hex(rgb, scale=1):
     return "#" + "".join(f"{max(0, min(255, round(c * scale))):02x}" for c in rgb)
 
@@ -31,13 +39,20 @@ def scene_gradient(scene):
     if palette is not None:
         colors = [_rgb(item) for item in (getattr(palette, "color", None) or ())]
         colors = [color for color in colors if color is not None]
+    if not colors and palette is not None:
+        colors = [
+            color for item in (getattr(palette, "effects_v2", None) or ())
+            if (color := _effect_rgb(item)) is not None
+        ]
     if not colors:
         for action in actions:
             gradient = getattr(action, "gradient", None)
             for point in getattr(gradient, "points", None) or ():
                 if (color := _rgb(point)) is not None:
                     colors.append(color)
-            if (color := _rgb(action)) is not None:
+            if (color := _effect_rgb(getattr(action, "effects_v2", None))) is not None:
+                colors.append(color)
+            elif (color := _rgb(action)) is not None:
                 colors.append(color)
     if not colors and palette is not None:
         colors = [

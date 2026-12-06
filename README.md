@@ -71,3 +71,10 @@ the existing authenticated connection. Static recalls the saved static colors;
 it does not freeze the current animation frame or change auto_dynamic.
 Smart scenes are not controlled by this action. No direct bridge writes occur
 except when a user or automation explicitly invokes this action.
+
+### Effect-based scene colors (0.2.1)
+
+When a normal color palette is absent, the companion reads explicit Hue V2
+effect parameters from the scene palette or individual light actions, including
+XY chromaticity and color temperature. Effect names are not used to invent
+colors; unsupported effects without color parameters retain the normal fallback.

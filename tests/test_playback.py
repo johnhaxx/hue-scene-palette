@@ -85,6 +85,13 @@ class PlaybackTests(unittest.IsolatedAsyncioTestCase):
                 await async_recall(self.hass,self.call)
         self.bridge.async_request_call.assert_not_awaited()
 
+    async def test_missing_native_controller_fails_closed(self):
+        self.bridge.api.scenes = None
+        with patch("custom_components.hue_scene_palette_companion.playback.er.async_get",return_value=self.registry):
+            with self.assertRaises(HomeAssistantError):
+                await async_recall(self.hass,self.call)
+        self.bridge.async_request_call.assert_not_awaited()
+
     async def test_non_hue_or_non_scene_rejected(self):
         with patch("custom_components.hue_scene_palette_companion.playback.er.async_get",return_value=NS(async_get=lambda id:NS(platform="other"))):
             with self.assertRaises(HomeAssistantError):

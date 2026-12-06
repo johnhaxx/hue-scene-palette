@@ -1,9 +1,10 @@
 """Read-only sensor backed by the native Hue integration's scene cache."""
 from datetime import timedelta
+import logging
+
 from aiohue.v2.models.scene import Scene
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_call_later
-import logging
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntryState
@@ -89,12 +90,17 @@ class HueScenePaletteSensor(SensorEntity):
             if entry.state != ConfigEntryState.LOADED:
                 continue
             bridge = getattr(entry, "runtime_data", None)
-            if bridge is None or bridge.api_version != 2:
+            if getattr(bridge, "api_version", None) != 2:
                 continue
-            api = bridge.api
+            api = getattr(bridge, "api", None)
+            scenes = getattr(api, "scenes", None)
+            if scenes is None:
+                continue
             if getattr(self, "_watching", False):
-                controllers[entry.entry_id] = api.scenes.scene
-            if not api.events.connected:
+                controller = getattr(scenes, "scene", None)
+                if controller is not None and callable(getattr(controller, "subscribe", None)):
+                    controllers[entry.entry_id] = controller
+            if not getattr(getattr(api, "events", None), "connected", False):
                 continue
             connected += 1
             ids = {
@@ -103,12 +109,15 @@ class HueScenePaletteSensor(SensorEntity):
                 if item.platform == "hue" and item.entity_id.startswith("scene.")
                 and not item.disabled_by
             }
-            for scene in api.scenes:
+            for scene in scenes:
                 entity_id = ids.get(scene.id)
                 if not entity_id:
                     continue
                 if isinstance(scene, Scene):
-                    playback[entity_id] = playback_metadata(scene)
+                    try:
+                        playback[entity_id] = playback_metadata(scene)
+                    except (TypeError, ValueError, AttributeError):
+                        _LOGGER.debug("Skipping malformed Hue scene playback metadata")
                 try:
                     gradient = scene_gradient(scene)
                 except (TypeError, ValueError, AttributeError, ArithmeticError):

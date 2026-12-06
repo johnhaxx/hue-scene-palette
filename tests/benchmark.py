@@ -1,14 +1,13 @@
 """Synthetic scale benchmark using the actual HA palette sensor and color helpers."""
 import asyncio
 import gc
-from pathlib import Path
-import sys
 from time import perf_counter, process_time
 import tracemalloc
 from types import SimpleNamespace as NS
 from unittest.mock import patch
 
-from test_palette import entry, scene, xy, registry_item
+from test_palette import entry, xy, registry_item
+from aiohue.v2.models.scene import Scene, SceneActiveStatus, SceneStatus
 from custom_components.hue_scene_palette_companion.sensor import HueScenePaletteSensor
 
 
@@ -17,7 +16,13 @@ async def main():
     mappings = {}
     for bridge in range(3):
         id = str(bridge)
-        scenes = [scene(xy(.64,.33),xy(.15,.06),id=str(i)) for i in range(200)]
+        scenes = [
+            Scene(id=str(i), metadata=NS(name="Example"), group=NS(rid="group"),
+                  actions=[], speed=.5, auto_dynamic=True,
+                  status=SceneStatus(active=SceneActiveStatus.INACTIVE),
+                  palette=NS(color=[xy(.64,.33),xy(.15,.06)], color_temperature=[]))
+            for i in range(200)
+        ]
         entries.append(entry(id,scenes))
         mappings[id] = [registry_item(str(i),f"scene.bridge_{bridge}_{i}") for i in range(200)]
     sensor = HueScenePaletteSensor()
@@ -36,6 +41,7 @@ async def main():
             durations.append((perf_counter()-start)*1000)
         cpu = process_time()-cpu
         assert sensor.native_value == 600
+        assert sensor.extra_state_attributes["playback_scenes"] == 600
         durations.sort()
         gc.collect()
         tracemalloc.start()

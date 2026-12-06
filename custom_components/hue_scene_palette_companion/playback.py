@@ -78,9 +78,12 @@ async def async_recall(hass, call):
     if not entry or entry.domain != "hue" or entry.state != ConfigEntryState.LOADED:
         raise HomeAssistantError("The Hue bridge is not loaded")
     bridge = getattr(entry, "runtime_data", None)
-    if not bridge or bridge.api_version != 2 or not bridge.api.events.connected:
+    api = getattr(bridge, "api", None)
+    if getattr(bridge, "api_version", None) != 2 or not getattr(getattr(api, "events", None), "connected", False):
         raise HomeAssistantError("The Hue V2 bridge is not connected")
-    controller = bridge.api.scenes.scene
+    controller = getattr(getattr(api, "scenes", None), "scene", None)
+    if controller is None or not callable(getattr(controller, "get", None)) or not callable(getattr(controller, "update", None)):
+        raise HomeAssistantError("Hue scene recall is not supported by this integration version")
     scene = controller.get(item.unique_id)
     if not isinstance(scene, Scene):
         raise HomeAssistantError("Only regular Hue scenes support this recall action")

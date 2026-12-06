@@ -2,8 +2,7 @@
 
 A Home Assistant companion integration for Hue Room Cards.
 It exposes representative two-stop display gradients for Hue V2 scenes by reading
-the existing native Hue integration's in-memory scene cache. No additional
-pairing, credentials, HTTP requests or cloud service is required.
+the existing native Hue integration's in-memory scene cache. No additional pairing, credentials or cloud service is required. Reading the cache sends no extra HTTP requests; explicit scene recall uses the existing authenticated connection.
 
 ## Installation (development)
 
@@ -38,7 +37,7 @@ usable palette data are omitted.
 
 ## Compatibility
 
-Development version 0.1.0 tested against HA Core 2026.12.0 and aiohue 4.9.2.
+Review candidate tested against HA Core 2026.12.0 and aiohue 4.9.2. Earlier version 0.2.2 is running on a Bridge Pro; this candidate has automated verification only.
 Both standard V2 and Pro bridges are intended to work; only the Pro has been
 verified on real hardware. Multiple bridges, disconnects and renames are covered
 by mocked tests. The integration accesses Hue runtime objects, which are internal
@@ -46,7 +45,7 @@ HA APIs and may change in future releases.
 
 ## Tests
 
-With the project's parent on PYTHONPATH and HA dependencies installed:
+With the repository root on PYTHONPATH and HA dependencies installed:
 python3 -m unittest discover -s tests -v
 
 Hue Room Cards discovers the companion automatically using the versioned provider
@@ -61,7 +60,7 @@ validation and publication are pending.
 
 The provider exposes playback_schema: 1 and scene_playback, mapping regular
 scene entity IDs to dynamic capability, auto_dynamic preference and actual
-cached active status (inactive, static, dynamic_palette or unknown).
+cached active status (inactive, static, dynamic_palette or unknown), effect identifiers and saved autoplay preference.
 It also exposes counts for diagnostics.
 
 The optional recall_scene action accepts one Hue scene entity ID and a mode:

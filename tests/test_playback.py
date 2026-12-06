@@ -9,7 +9,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 
 from custom_components.hue_scene_palette_companion.playback import (
-    async_recall, playback_metadata, SCHEMA,
+    async_recall, playback_metadata, scene_effects, SCHEMA,
 )
 from custom_components.hue_scene_palette_companion.sensor import HueScenePaletteSensor
 
@@ -37,9 +37,22 @@ class PlaybackTests(unittest.IsolatedAsyncioTestCase):
 
     def test_metadata(self):
         self.assertEqual(playback_metadata(self.scene),
-                         {"active":"dynamic_palette","dynamic":True,"auto_dynamic":True})
+                         {"active":"dynamic_palette","dynamic":True,"auto_dynamic":True,"effects":[]})
         self.assertFalse(playback_metadata(make_scene(dynamic=False))["dynamic"])
         self.assertEqual(playback_metadata(make_scene(SceneActiveStatus.UNKNOWN))["active"],"unknown")
+
+    def test_effects_from_palette_and_enabled_actions(self):
+        from aiohue.v2.models.feature import EffectStatus
+        scene = make_scene(dynamic=False)
+        scene.palette.effects = [NS(effect=EffectStatus.CANDLE)]
+        scene.palette.effects_v2 = [NS(action=NS(effect=EffectStatus.CANDLE))]
+        scene.actions = [
+            NS(action=NS(effects_v2=NS(action=NS(effect=EffectStatus.SPARKLE)))),
+            NS(action=NS(on=NS(on=False), effects=NS(effect=EffectStatus.FIRE))),
+            NS(action=NS(effects=NS(effect=EffectStatus.NO_EFFECT))),
+        ]
+        self.assertEqual(scene_effects(scene), ["candle", "sparkle"])
+        self.assertFalse(playback_metadata(scene)["dynamic"])
 
     async def test_static_and_dynamic_recall_only(self):
         with patch("custom_components.hue_scene_palette_companion.playback.er.async_get",return_value=self.registry):

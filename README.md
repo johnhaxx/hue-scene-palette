@@ -78,3 +78,7 @@ When a normal color palette is absent, the companion reads explicit Hue V2
 effect parameters from the scene palette or individual light actions, including
 XY chromaticity and color temperature. Effect names are not used to invent
 colors; unsupported effects without color parameters retain the normal fallback.
+
+Version 0.2.2 adds an optional effects list to each scene_playback entry.
+It contains explicit effect identifiers from the saved palette and enabled actions;
+no_effect and unknown values are omitted. The playback schema remains backward compatible.

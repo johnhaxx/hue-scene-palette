@@ -22,6 +22,30 @@ SCHEMA = vol.Schema({
 })
 
 
+def scene_effects(scene):
+    """Return explicit effect identifiers from the palette and enabled actions."""
+    effects = set()
+
+    def collect(feature):
+        effect = getattr(getattr(feature, "action", feature), "effect", None)
+        value = getattr(effect, "value", effect)
+        if isinstance(value, str) and value not in ("no_effect", "unknown", ""):
+            effects.add(value)
+
+    palette = getattr(scene, "palette", None)
+    for key in ("effects", "effects_v2"):
+        for feature in getattr(palette, key, None) or ():
+            collect(feature)
+    for item in getattr(scene, "actions", None) or ():
+        action = item.action
+        on = getattr(action, "on", None)
+        if on is not None and not on.on:
+            continue
+        for key in ("effects", "effects_v2"):
+            collect(getattr(action, key, None))
+    return sorted(effects)
+
+
 def playback_metadata(scene):
     """Return capability and authoritative cached state for a regular scene."""
     palette = getattr(scene, "palette", None)
@@ -31,6 +55,7 @@ def playback_metadata(scene):
     active = getattr(status, "value", status)
     return {
         "dynamic": dynamic,
+        "effects": scene_effects(scene),
         "auto_dynamic": getattr(scene, "auto_dynamic", None),
         "active": active if active in ("inactive", "static", "dynamic_palette") else "unknown",
     }

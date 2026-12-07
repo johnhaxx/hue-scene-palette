@@ -7,8 +7,10 @@
 - [ ] Make the repository public after privacy review and hardware verification.
 - [x] Add documentation, issue tracker and codeowner metadata.
 - [x] Include original square brand images (256px and 512px).
-- [ ] Add a repository description and topics (HACS default-repository requirement).
+- [x] Add a repository description and topics (HACS default-repository requirement).
 - [ ] Verify on real hardware: a standard V2 bridge, multiple bridges, bridge outage and recovery, a restricted user calling `recall_scene`, and install and uninstall through HACS.
+
+- [ ] Run full HACS validation after changing repository visibility to public; the private-repository job is intentionally skipped.
 
 ## Each release
 

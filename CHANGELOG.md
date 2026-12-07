@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.3 (unreleased)
+## 0.2.3
 
 ### Changed
 - The `recall_scene` action is registered when the integration loads, not per config entry, so automations validate even while the sensor is unloaded. It no longer disappears on unload.

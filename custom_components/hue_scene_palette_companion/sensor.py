@@ -3,43 +3,57 @@ from datetime import timedelta
 import logging
 
 from aiohue.v2.models.scene import Scene
-from homeassistant.core import callback
-from homeassistant.helpers.event import async_call_later
-
 from homeassistant.components.sensor import SensorEntity
-from homeassistant.config_entries import ConfigEntryState
+from homeassistant.config_entries import SIGNAL_CONFIG_ENTRY_CHANGED, ConfigEntryState
+from homeassistant.const import EntityCategory
+from homeassistant.core import callback
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.helpers.event import async_call_later
 
 from .colors import scene_gradient
 from .const import DOMAIN, PALETTE_SCHEMA
 from .playback import playback_metadata
 
 _LOGGER = logging.getLogger(__name__)
+# Fallback only: scene events and Hue config entry changes trigger refreshes.
 SCAN_INTERVAL = timedelta(seconds=30)
+REFRESH_DELAY = 0.25
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     """Add the single installation-wide palette provider."""
-    async_add_entities([HueScenePaletteSensor()], update_before_add=True)
+    async_add_entities([HueScenePaletteSensor()])
 
 
 class HueScenePaletteSensor(SensorEntity):
     """Expose a map of HA scene IDs to representative two-stop gradients."""
 
-    _attr_name = "Hue Scene Palette Companion"
+    _attr_has_entity_name = True
+    _attr_translation_key = "palette_provider"
+    # Unchanged since 0.1: existing registry entries and entity IDs are kept.
     _attr_unique_id = DOMAIN
-    _attr_icon = "mdi:palette"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_should_poll = True
     _attr_available = False
     _unrecorded_attributes = frozenset({"palettes", "scene_playback"})
 
+    def __init__(self):
+        super().__init__()
+        self._watching = False
+        self._subscriptions = {}
+        self._cancel_refresh = None
+
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
         self._watching = True
-        self._subscriptions = {}
-        self._cancel_refresh = None
+        # Resubscribe promptly when a Hue bridge entry is reloaded or reconnects,
+        # rather than waiting for the next poll.
+        self.async_on_remove(async_dispatcher_connect(
+            self.hass, SIGNAL_CONFIG_ENTRY_CHANGED, self._config_entry_changed
+        ))
+        # The entity platform writes the state once this returns.
         await self.async_update()
-        self.async_write_ha_state()
 
     async def async_will_remove_from_hass(self):
         self._watching = False
@@ -52,11 +66,16 @@ class HueScenePaletteSensor(SensorEntity):
         await super().async_will_remove_from_hass()
 
     @callback
+    def _config_entry_changed(self, _change, entry):
+        if entry.domain == "hue":
+            self._scene_event()
+
+    @callback
     def _scene_event(self, *_args):
         # Coalesce bursts of scene events before reading the cache again.
         if not self._watching or self._cancel_refresh:
             return
-        self._cancel_refresh = async_call_later(self.hass, .25, self._refresh_after_event)
+        self._cancel_refresh = async_call_later(self.hass, REFRESH_DELAY, self._refresh_after_event)
 
     @callback
     def _refresh_after_event(self, _now):
@@ -65,7 +84,7 @@ class HueScenePaletteSensor(SensorEntity):
             self.async_schedule_update_ha_state(force_refresh=True)
 
     def _sync_subscriptions(self, controllers):
-        if not getattr(self, "_watching", False):
+        if not self._watching:
             return
         for key, (controller, unsubscribe) in list(self._subscriptions.items()):
             if controllers.get(key) is not controller:
@@ -96,7 +115,7 @@ class HueScenePaletteSensor(SensorEntity):
             scenes = getattr(api, "scenes", None)
             if scenes is None:
                 continue
-            if getattr(self, "_watching", False):
+            if self._watching:
                 controller = getattr(scenes, "scene", None)
                 if controller is not None and callable(getattr(controller, "subscribe", None)):
                     controllers[entry.entry_id] = controller

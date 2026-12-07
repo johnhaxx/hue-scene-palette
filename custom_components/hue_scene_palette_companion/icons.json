@@ -1,0 +1,14 @@
+{
+  "entity": {
+    "sensor": {
+      "palette_provider": {
+        "default": "mdi:palette"
+      }
+    }
+  },
+  "services": {
+    "recall_scene": {
+      "service": "mdi:palette-swatch"
+    }
+  }
+}

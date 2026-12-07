@@ -97,7 +97,10 @@ async def async_recall(hass, call):
 
 
 def register_services(hass):
-    """Register the narrow, permission-checked scene action."""
+    """Register the narrow, permission-checked scene action once."""
+    if hass.services.has_service(DOMAIN, SERVICE_RECALL):
+        return
+
     async def handle(call):
         await async_recall(hass, call)
 

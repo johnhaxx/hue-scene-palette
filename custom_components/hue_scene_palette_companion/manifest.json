@@ -1,7 +1,7 @@
 {
   "domain": "hue_scene_palette_companion",
   "name": "Hue Scene Palette",
-  "version": "0.2.2",
+  "codeowners": [],
   "config_flow": true,
   "dependencies": [
     "hue"
@@ -9,5 +9,6 @@
   "integration_type": "service",
   "iot_class": "local_push",
   "requirements": [],
-  "codeowners": []
+  "single_config_entry": true,
+  "version": "0.2.3"
 }

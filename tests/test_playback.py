@@ -9,7 +9,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 
 from custom_components.hue_scene_palette_companion.playback import (
-    async_recall, playback_metadata, scene_effects, SCHEMA,
+    async_recall, playback_metadata, scene_effects,
 )
 from custom_components.hue_scene_palette_companion.sensor import HueScenePaletteSensor
 

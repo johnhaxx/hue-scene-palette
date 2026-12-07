@@ -72,6 +72,6 @@ def scene_gradient(scene):
         return [_hex(colors[0]), _hex(colors[0], .57)]
     first, second = max(
         ((a, b) for i, a in enumerate(colors) for b in colors[i + 1:]),
-        key=lambda pair: sum((a - b) ** 2 for a, b in zip(*pair)),
+        key=lambda pair: sum((a - b) ** 2 for a, b in zip(*pair, strict=True)),
     )
     return [_hex(first), _hex(second, .84)]

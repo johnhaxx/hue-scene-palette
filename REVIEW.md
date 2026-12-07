@@ -1,48 +1,25 @@
-# Independent review candidate
+# Review candidate after independent review
 
-Unpublished source snapshot; the candidate has not been deployed to the live HA instance.
+Unpublished companion 0.2.3, staged but not installed in the live dashboard.
+Preserves the existing unique ID and schema; adds native HA contract tests,
+config-flow/setup/unload/permission integration tests, reload subscription
+handling, diagnostic metadata and translated service descriptions.
 
-## Verification, December 6, 2026
+## Verification
+December 6, 2026: independently reproduced 20 unit tests and six contract
+tests inside HA Core 2026.12.0 with aiohue 4.9.2. No test dependencies installed
+into the production container. The nine additional full-harness tests were
+reported passing by the independent reviewer on HA 2026.10.4/aiohue 4.9.0;
+not independently rerun in the production container.
+600 scenes, three mock bridges: 10.74 ms median, 12.22 ms p95;
+319.5 KiB peak incremental traced allocations, not total process memory.
 
-20 tests passed inside HA Core 2026.12.0 with aiohue 4.9.2. Earlier versions
-were verified on a real Bridge Pro with 93 scene resources. Mocked tests cover
-renames, multi-bridge mapping, disconnected bridges, effects, subscription
-cleanup and authorization of explicit recall.
+    python -m pip install -r requirements_test.txt
+    python -m pytest -v
+    PYTHONPATH=.:tests python tests/benchmark.py
 
-Synthetic benchmark using 600 typed regular scene resources on three mock
-bridges, 100 updates: median 10.33 ms, p95 11.43 ms, mean CPU 10.43 ms/update.
-Incremental peak traced Python allocation 319.4 KiB in ten updates. These
-measurements include playback metadata, not total memory or network latency.
-
-## Changes during review
-
-- Handle missing native API/controllers gracefully.
-- Skip malformed playback metadata without losing valid palette data.
-- Explicit recall fails closed if the native scene controller is unavailable.
-- Benchmark now uses typed scene resources and verifies playback coverage.
-
-## Reproduce
-
-With HA dependencies installed, run from the repository root:
-
-    PYTHONPATH=. python3 -m unittest discover -s tests -v
-    PYTHONPATH=. python3 tests/benchmark.py
-
-## Independent review priorities
-
-- Internal Hue API dependencies and event subscription lifecycle under reload,
-  disconnect, setup failure and HA upgrades. Polling is a fallback.
-- Permission checks, service registration/unload, multi-bridge UUID resolution.
-  The sensor exposes scene IDs, palette colors and playback/effect metadata to
-  users who can read that sensor; evaluate restricted-user visibility.
-- Malformed input, color precedence, scene size, event coalescing, recorder exclusion.
-- Cache reading has no extra bridge traffic. Only explicit recall sends a request.
-- Actual HA install/uninstall, standard V2 bridges, real multi-bridge and outage
-  behavior, restricted-user tests and compatibility with other HA releases.
-
-## Publication gates
-
-Choose a license, real repository owner and support links. Manifest still needs
-documentation, issue_tracker and codeowners values before catalog validation.
-Validate with current Marketplace/HACS requirements. Do not publish credentials,
-private dashboards, registry dumps, production logs, or household-specific examples.
+The 2026.1.0 compatibility floor is based on the independent review's
+2026.1.3 contract/unit tests; clean install on the floor is still unverified.
+Standard bridge, multi-bridge hardware, actual outages, restricted-user tests
+and HACS installation/uninstallation remain release gates.
+See RELEASING.md for owner decisions and manifest/branding requirements.

@@ -1,5 +1,4 @@
 """Tests use Home Assistant's installed color helpers and mock Hue caches."""
-import asyncio
 from types import SimpleNamespace as NS
 import unittest
 from unittest.mock import patch

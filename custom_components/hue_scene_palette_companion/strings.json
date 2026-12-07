@@ -7,7 +7,40 @@
       }
     },
     "abort": {
-      "already_configured": "Hue Scene Palette is already configured."
+      "already_configured": "Hue Scene Palette is already configured.",
+      "single_instance_allowed": "Hue Scene Palette is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "palette_provider": {
+        "name": "Hue Scene Palette Companion"
+      }
+    }
+  },
+  "selector": {
+    "playback_mode": {
+      "options": {
+        "follow": "Follow saved Hue preference",
+        "static": "Static",
+        "dynamic": "Dynamic"
+      }
+    }
+  },
+  "services": {
+    "recall_scene": {
+      "name": "Recall Hue scene",
+      "description": "Recall a regular Hue scene in its saved, static, or dynamic mode without changing saved preferences.",
+      "fields": {
+        "entity_id": {
+          "name": "Scene",
+          "description": "The Hue scene to recall."
+        },
+        "mode": {
+          "name": "Playback mode",
+          "description": "Follow the saved autoplay preference, or force static or dynamic playback."
+        }
+      }
     }
   }
 }

@@ -6,13 +6,25 @@ An optional Home Assistant companion integration for [Hue Room Cards](https://gi
 
 It exposes representative two-stop display gradients and live playback status for Hue V2 scenes, by reading the existing native Philips Hue integration's in-memory scene cache. No additional pairing, credentials or cloud service is required. Reading the cache sends no extra requests to the bridge; the explicit scene recall action uses the existing authenticated connection.
 
-> **Status:** pre-release; no public release yet. Version 0.2.2 runs on a real Hue Bridge Pro; version 0.2.3 has automated verification only.
+> **Status:** pre-release; no public release yet. Version 0.2.3 is running on a real Hue Bridge Pro, with 93 scene palettes discovered. Broader hardware compatibility testing is ongoing.
 
 This is an independent community project, not affiliated with Philips Hue or Home Assistant.
+
+## Screenshots
+
+The integration is configured through the standard Home Assistant integration interface.
+
+<img src="assets/screenshots/integration-overview.jpg" width="440" alt="Hue Scene Palette version 0.2.3, installed with one entity in Home Assistant">
+
+The companion sensor reports the number of available scene palettes. This example shows 93 scenes from a connected Hue Bridge Pro.
+
+<img src="assets/screenshots/palette-sensor.jpg" width="760" alt="Hue Scene Palette Companion sensor reporting 93 scene palettes">
 
 ## Installation
 
 ### Home Assistant Marketplace / HACS (custom repository)
+
+> Installation instructions are for the upcoming public release. The repository is currently in private pre-release testing.
 
 1. Open **Settings → Marketplace** (Home Assistant 2026.11+) or HACS on older versions, and open the custom repositories menu.
 2. Add `https://github.com/johnhaxx/hue-scene-palette` with the category **Integration**.

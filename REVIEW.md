@@ -1,6 +1,6 @@
 # Review candidate after independent review
 
-Unpublished companion 0.2.3, staged but not installed in the live dashboard.
+Unpublished companion 0.2.3, installed on a real Hue Bridge Pro.
 Preserves the existing unique ID and schema; adds native HA contract tests,
 config-flow/setup/unload/permission integration tests, reload subscription
 handling, diagnostic metadata and translated service descriptions.
@@ -10,7 +10,11 @@ December 6, 2026: independently reproduced 20 unit tests and six contract
 tests inside HA Core 2026.12.0 with aiohue 4.9.2. No test dependencies installed
 into the production container. The nine additional full-harness tests were
 reported passing by the independent reviewer on HA 2026.10.4/aiohue 4.9.0;
-not independently rerun in the production container.
+not independently rerun in the production container. The full GitHub HA test
+harness and the 2026.1.3 and 2026.12.0 jobs subsequently passed, as did hassfest.
+HACS validation was skipped while private. The live upgrade preserved the
+existing entity ID and reported 93 palettes with one connected bridge; the
+custom icon was confirmed in the HA UI.
 600 scenes, three mock bridges: 10.74 ms median, 12.22 ms p95;
 319.5 KiB peak incremental traced allocations, not total process memory.
 

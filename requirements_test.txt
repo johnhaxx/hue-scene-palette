@@ -1,4 +1,4 @@
 # Full Home Assistant test harness. Pins homeassistant==2026.10.4.
 pytest-homeassistant-custom-component==0.13.375
 # The Hue integration's own pin for that release.
-aiohue==4.9.0
+aiohue==4.9.3

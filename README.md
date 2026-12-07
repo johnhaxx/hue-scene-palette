@@ -1,19 +1,21 @@
 # Hue Scene Palette
 
-An optional Home Assistant companion integration for Hue Room Cards.
+<img src="custom_components/hue_scene_palette_companion/brand/icon.png" width="96" alt="Hue Scene Palette project icon">
+
+An optional Home Assistant companion integration for [Hue Room Cards](https://github.com/johnhaxx/hue-room-cards).
 
 It exposes representative two-stop display gradients and live playback status for Hue V2 scenes, by reading the existing native Philips Hue integration's in-memory scene cache. No additional pairing, credentials or cloud service is required. Reading the cache sends no extra requests to the bridge; the explicit scene recall action uses the existing authenticated connection.
 
-> **Status:** pre-release. Version 0.2.2 runs on a real Hue Bridge Pro; this version has automated verification only.
+> **Status:** pre-release; no public release yet. Version 0.2.2 runs on a real Hue Bridge Pro; version 0.2.3 has automated verification only.
+
+This is an independent community project, not affiliated with Philips Hue or Home Assistant.
 
 ## Installation
 
-### HACS (custom repository)
+### Home Assistant Marketplace / HACS (custom repository)
 
-<!-- TODO before release: replace <REPOSITORY_URL> with the public repository URL. -->
-
-1. In HACS, open the menu and choose **Custom repositories**.
-2. Add `<REPOSITORY_URL>` with the category **Integration**.
+1. Open **Settings → Marketplace** (Home Assistant 2026.11+) or HACS on older versions, and open the custom repositories menu.
+2. Add `https://github.com/johnhaxx/hue-scene-palette` with the category **Integration**.
 3. Install **Hue Scene Palette** and restart Home Assistant.
 4. Add **Hue Scene Palette** under **Settings → Devices & services → Add integration**.
 

@@ -3,9 +3,10 @@
 ## One-time setup (open publication gates)
 
 - [x] Adopt Apache-2.0; include the full license in the repository and distribution.
-- [ ] Create the public repository; replace `<REPOSITORY_URL>` in `README.md`.
-- [ ] Add `documentation` and `issue_tracker` URLs and at least one GitHub handle in `codeowners` to `custom_components/hue_scene_palette_companion/manifest.json`. hassfest and HACS validation fail until these are set.
-- [ ] Add brand images. Home Assistant serves `custom_components/hue_scene_palette_companion/brand/` (for example `icon.png`, `logo.png`) for custom integrations; check the current HACS and Home Assistant brand requirements.
+- [x] Assign the repository URL and update installation instructions.
+- [ ] Make the repository public after privacy review and hardware verification.
+- [x] Add documentation, issue tracker and codeowner metadata.
+- [x] Include original square brand images (256px and 512px).
 - [ ] Add a repository description and topics (HACS default-repository requirement).
 - [ ] Verify on real hardware: a standard V2 bridge, multiple bridges, bridge outage and recovery, a restricted user calling `recall_scene`, and install and uninstall through HACS.
 

@@ -2,7 +2,7 @@
 
 ## One-time setup (open publication gates)
 
-- [ ] Choose a license and add `LICENSE`; update the License section of `README.md`.
+- [x] Adopt Apache-2.0; include the full license in the repository and distribution.
 - [ ] Create the public repository; replace `<REPOSITORY_URL>` in `README.md`.
 - [ ] Add `documentation` and `issue_tracker` URLs and at least one GitHub handle in `codeowners` to `custom_components/hue_scene_palette_companion/manifest.json`. hassfest and HACS validation fail until these are set.
 - [ ] Add brand images. Home Assistant serves `custom_components/hue_scene_palette_companion/brand/` (for example `icon.png`, `logo.png`) for custom integrations; check the current HACS and Home Assistant brand requirements.

@@ -22,4 +22,8 @@ The 2026.1.0 compatibility floor is based on the independent review's
 2026.1.3 contract/unit tests; clean install on the floor is still unverified.
 Standard bridge, multi-bridge hardware, actual outages, restricted-user tests
 and HACS installation/uninstallation remain release gates.
-See RELEASING.md for owner decisions and manifest/branding requirements.
+See RELEASING.md for remaining repository identity and manifest/branding requirements.
+
+## License
+
+Apache-2.0 adopted by the owner. The companion imports Home Assistant and aiohue (Apache-2.0) and Voluptuous (BSD-3-Clause) from the existing Python environment; those dependencies are not bundled. No copied third-party source or required additional attribution was identified in the inspected tracked files; this is not an exhaustive provenance audit.

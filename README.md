@@ -89,6 +89,4 @@ See `RELEASING.md` for the release process and `CHANGELOG.md` for changes.
 
 ## License
 
-<!-- TODO before release: choose a license and add a LICENSE file. -->
-
-Not yet licensed.
+Licensed under the [Apache License, Version 2.0](LICENSE) (SPDX: `Apache-2.0`). Third-party dependencies retain their own licenses.
